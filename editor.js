@@ -32,6 +32,8 @@
   let dprScale = 1;
   const undoStack = [];
   const MAX_UNDO = 25;
+  const MAX_UNDO_BYTES = 200 * 1024 * 1024;
+  let undoBytes = 0;
 
   let dragging = false;
   let startCanvasPt = null;
@@ -129,8 +131,10 @@
   function pushUndoRegion(rx, ry, rw, rh) {
     const imageData = ctx.getImageData(rx, ry, rw, rh);
     undoStack.push({ rx, ry, rw, rh, imageData });
-    if (undoStack.length > MAX_UNDO) {
-      undoStack.shift();
+    undoBytes += imageData.data.length;
+    // Keep at least the latest entry so the last edit can always be undone.
+    while (undoStack.length > MAX_UNDO || (undoBytes > MAX_UNDO_BYTES && undoStack.length > 1)) {
+      undoBytes -= undoStack.shift().imageData.data.length;
     }
     updateUndoButton();
   }
@@ -138,6 +142,7 @@
   function undoLast() {
     const entry = undoStack.pop();
     if (!entry) return;
+    undoBytes -= entry.imageData.data.length;
     ctx.putImageData(entry.imageData, entry.rx, entry.ry);
     updateUndoButton();
     showToast('Undid last edit');
@@ -353,6 +358,12 @@
     window.print();
   });
 
+  window.addEventListener('beforeunload', (e) => {
+    if (undoStack.length === 0) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+
   async function renderCapturePayload(payload) {
     captureTitle = payload.title || 'saudalabs-capture';
     document.title = `${captureTitle} – Full Page Capture`;
@@ -417,6 +428,19 @@
     dimsBadge.textContent = `${canvas.width} × ${canvas.height} px`;
   }
 
+  // The background sends frames without pixels; fetch each one in its own message.
+  async function fetchFrames(id, payload) {
+    const frames = payload.frames || [];
+    for (let i = 0; i < frames.length; i += 1) {
+      if (frames[i].dataUrl) continue;
+      const res = await sendRuntimeMessage({ type: 'SAUDALABS_FPC_GET_FRAME', id, index: i });
+      if (!res || !res.ok || !res.dataUrl) {
+        throw new Error((res && res.error) || 'Could not load capture.');
+      }
+      frames[i].dataUrl = res.dataUrl;
+    }
+  }
+
   async function init() {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
@@ -429,9 +453,7 @@
     try {
       const resp = await sendRuntimeMessage({ type: 'SAUDALABS_FPC_GET_CAPTURE', id });
       if (resp && resp.ok && resp.payload) {
-        if (api.storage && api.storage.local) {
-          api.storage.local.remove(`fpc_cap_${id}`).catch(() => {});
-        }
+        await fetchFrames(id, resp.payload);
         await renderCapturePayload(resp.payload);
         return;
       }
@@ -439,7 +461,6 @@
         const key = `fpc_cap_${id}`;
         const stored = await api.storage.local.get(key);
         if (stored && stored[key]) {
-          await api.storage.local.remove(key).catch(() => {});
           await renderCapturePayload(stored[key]);
           return;
         }

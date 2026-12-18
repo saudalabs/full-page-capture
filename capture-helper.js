@@ -49,17 +49,27 @@
 
   // Re-evaluated after every scroll step, so headers that only become fixed
   // via JS after scrolling (common "sticky on scroll" pattern) are caught too.
-  function setPinnedHidden(hidden) {
+  // Fixed bars glued to the bottom edge (cookie banners, chat widgets) would otherwise be
+  // stitched into the middle of the page, because frame 0 is taken with everything visible.
+  function isBottomBar(rect) {
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    return rect.height > 0 && rect.top > vh / 2 && rect.bottom >= vh - 48;
+  }
+
+  function setPinnedHidden(hidden, bottomOnly) {
     const all = document.querySelectorAll('*');
     for (let i = 0; i < all.length; i += 1) {
       const el = all[i];
       if (el === document.documentElement || el === document.body) continue;
       if (!(el instanceof HTMLElement) || el.id === OVERLAY_ID) continue;
       let hide = false;
-      if (hidden) {
+      if (hidden || bottomOnly) {
         const cs = getComputedStyle(el);
-        if (cs.position === 'fixed') hide = true;
-        else if (cs.position === 'sticky') hide = isStuckToViewport(el, cs);
+        if (cs.position === 'fixed') {
+          hide = hidden || isBottomBar(el.getBoundingClientRect());
+        } else if (cs.position === 'sticky') {
+          hide = isStuckToViewport(el, cs) && (hidden || isBottomBar(el.getBoundingClientRect()));
+        }
       }
       if (hide) el.setAttribute(HIDE_ATTR, '1');
       else if (el.hasAttribute(HIDE_ATTR)) el.removeAttribute(HIDE_ATTR);
@@ -106,7 +116,7 @@
   async function scrollToAndSettle(msg) {
     window.scrollTo(msg.x || 0, msg.y || 0);
     await waitFramesAndDelay(70);
-    setPinnedHidden(Boolean(msg.hideFixed));
+    setPinnedHidden(Boolean(msg.hideFixed), Boolean(msg.hideBottomFixed));
     await waitFramesAndDelay(30);
     return {
       ok: true,

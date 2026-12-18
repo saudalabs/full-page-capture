@@ -4,7 +4,9 @@
   const api = typeof browser !== 'undefined' ? browser : chrome;
   const actionApi = api.browserAction || api.action;
 
-  const MAX_CANVAS_HEIGHT_PX = 16000;
+  const MAX_CANVAS_SIDE_PX = 32000;
+  const MAX_CANVAS_AREA_PX = 100000000;
+  const STORAGE_PAYLOAD_MAX_BYTES = 4 * 1024 * 1024;
   const CAPTURE_MIN_INTERVAL_MS = 560;
   const CAPTURE_TTL_MS = 15 * 60 * 1000;
 
@@ -161,6 +163,36 @@
     throw new Error('Could not capture visible tab');
   }
 
+  // Tallest canvas (in device pixels) we are willing to build for a page this wide.
+  function computeMaxCanvasHeightPx(viewportW, dpr) {
+    const widthPx = Math.max(1, Math.round(viewportW * dpr));
+    return Math.min(MAX_CANVAS_SIDE_PX, Math.floor(MAX_CANVAS_AREA_PX / widthPx));
+  }
+
+  // Sums the data-URL lengths instead of stringifying tens of MB just to measure them.
+  function estimatePayloadBytes(payload) {
+    let total = 0;
+    for (const frame of payload.frames || []) {
+      total += frame && frame.dataUrl ? frame.dataUrl.length : 0;
+    }
+    return total;
+  }
+
+  // Drops stored capture copies that outlived their TTL so they cannot fill the quota.
+  async function purgeStoredCaptures() {
+    if (!api.storage || !api.storage.local) return;
+    try {
+      const all = await api.storage.local.get(null);
+      const now = Date.now();
+      const stale = Object.keys(all || {}).filter((key) => {
+        if (!key.startsWith('fpc_cap_')) return false;
+        const item = all[key];
+        return !item || typeof item.createdAt !== 'number' || now - item.createdAt > CAPTURE_TTL_MS;
+      });
+      if (stale.length > 0) await api.storage.local.remove(stale);
+    } catch (_) {}
+  }
+
   function storePayload(payload) {
     const now = Date.now();
     for (const [key, item] of pendingCaptures.entries()) {
@@ -173,14 +205,15 @@
       pendingCaptures.delete(firstKey);
     }
     pendingCaptures.set(payload.id, payload);
+    setTimeout(() => pendingCaptures.delete(payload.id), CAPTURE_TTL_MS);
   }
 
   async function openEditorWithPayload(payload) {
     storePayload(payload);
     if (api.storage && api.storage.local) {
       try {
-        const serialized = JSON.stringify(payload);
-        if (serialized.length < 4 * 1024 * 1024) {
+        await purgeStoredCaptures();
+        if (estimatePayloadBytes(payload) < STORAGE_PAYLOAD_MAX_BYTES) {
           await api.storage.local.set({ [`fpc_cap_${payload.id}`]: payload });
         }
       } catch (_) {}
@@ -226,7 +259,8 @@
     const dpr = m.dpr || 1;
     // Visible content height per frame (excludes horizontal scrollbar).
     const stepH = Math.max(1, m.clientH || m.viewportH);
-    const maxCssHeight = Math.max(m.viewportH, Math.floor(MAX_CANVAS_HEIGHT_PX / dpr));
+    const maxCanvasHeightPx = computeMaxCanvasHeightPx(m.viewportW, dpr);
+    const maxCssHeight = Math.max(m.viewportH, Math.floor(maxCanvasHeightPx / dpr));
     const effectiveHeight = Math.min(m.scrollHeight, maxCssHeight);
     const truncated = m.scrollHeight > maxCssHeight;
     const estimatedSteps = Math.max(1, Math.ceil(effectiveHeight / stepH));
@@ -247,6 +281,7 @@
           x: 0,
           y: targetY,
           hideFixed: step > 0,
+          hideBottomFixed: step === 0 && estimatedSteps > 1,
         });
 
         const actualY = scrollRes && typeof scrollRes.actualY === 'number' ? scrollRes.actualY : targetY;
@@ -296,7 +331,7 @@
         viewportH: m.viewportH,
         dpr,
         truncated,
-        maxCanvasHeightPx: MAX_CANVAS_HEIGHT_PX,
+        maxCanvasHeightPx,
       },
       createdAt: Date.now(),
     });
@@ -361,7 +396,20 @@
         sendResponse({ ok: false, error: 'Capture expired or not found.' });
         return false;
       }
-      sendResponse({ ok: true, payload });
+      // Frames travel one by one (GET_FRAME): a whole capture can exceed the 64 MiB message limit.
+      const frames = payload.frames.map(({ actualX, actualY }) => ({ actualX, actualY }));
+      sendResponse({ ok: true, payload: { ...payload, frames }, frameCount: frames.length });
+      return false;
+    }
+
+    if (msg.type === 'SAUDALABS_FPC_GET_FRAME') {
+      const payload = pendingCaptures.get(msg.id);
+      const frame = payload && payload.frames[msg.index];
+      if (!frame) {
+        sendResponse({ ok: false, error: 'Capture expired or not found.' });
+        return false;
+      }
+      sendResponse({ ok: true, dataUrl: frame.dataUrl });
       return false;
     }
 
