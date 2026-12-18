@@ -224,10 +224,12 @@
 
     const m = metricsRes.metrics;
     const dpr = m.dpr || 1;
+    // Visible content height per frame (excludes horizontal scrollbar).
+    const stepH = Math.max(1, m.clientH || m.viewportH);
     const maxCssHeight = Math.max(m.viewportH, Math.floor(MAX_CANVAS_HEIGHT_PX / dpr));
     const effectiveHeight = Math.min(m.scrollHeight, maxCssHeight);
     const truncated = m.scrollHeight > maxCssHeight;
-    const estimatedSteps = Math.max(1, Math.ceil(effectiveHeight / Math.max(1, m.viewportH)));
+    const estimatedSteps = Math.max(1, Math.ceil(effectiveHeight / stepH));
 
     const frames = [];
     let prevActualY = -1;
@@ -235,7 +237,7 @@
 
     try {
       for (let step = 0; step < 80; step += 1) {
-        const maxValidScrollY = Math.max(0, m.scrollHeight - m.viewportH);
+        const maxValidScrollY = Math.max(0, m.scrollHeight - stepH);
         const targetY = Math.min(y, maxValidScrollY);
 
         setBadge(`${Math.min(step + 1, estimatedSteps)}/${estimatedSteps}`);
@@ -258,10 +260,10 @@
         const dataUrl = await captureVisiblePaced(tab.windowId);
         frames.push({ dataUrl, actualX, actualY });
 
-        if (actualY + m.viewportH >= effectiveHeight) {
+        if (actualY + stepH >= effectiveHeight) {
           break;
         }
-        y = actualY + m.viewportH;
+        y = actualY + stepH;
       }
     } finally {
       setBadge('');
@@ -277,7 +279,7 @@
     const lastFrame = frames[frames.length - 1];
     const finalCssHeight = Math.min(
       effectiveHeight,
-      lastFrame ? lastFrame.actualY + m.viewportH : effectiveHeight
+      lastFrame ? lastFrame.actualY + stepH : effectiveHeight
     );
 
     const id = `cap_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
