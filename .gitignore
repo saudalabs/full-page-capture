@@ -1,0 +1,5 @@
+*.zip
+*.xpi
+amo-assets/
+.DS_Store
+Thumbs.db

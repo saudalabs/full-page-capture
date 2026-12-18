@@ -1,0 +1,38 @@
+# Full Page Capture – PNG, JPG & PDF
+
+![Privacy: 100% Local](https://img.shields.io/badge/privacy-100%25%20local-2ea44f)
+![Permissions: activeTab Only](https://img.shields.io/badge/permissions-activeTab%20only-2ea44f)
+![Data Collection: None](https://img.shields.io/badge/data%20collection-none-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
+
+Capture full-page scrolling screenshots, visible areas, or custom page regions and export directly to **PNG, JPG, or multi-page PDF** — with a built-in **free offline editor** (blur, pixelate, highlight, arrows, text callouts, crop) and **zero invasive permissions**.
+
+**Install on Firefox Add-ons (AMO):** https://addons.mozilla.org/en-US/firefox/addon/full-page-capture-png-jpg-pdf/
+
+![Full Page Capture Preview](docs/screenshot-1-main.png)
+![Built-in Offline Editor](docs/screenshot-2-editor.png)
+
+## Why Full Page Capture?
+
+- **True full-page scrolling stitch**: captures long articles, receipts, dashboards, and AI chats without manual stitching.
+- **3 capture modes**: Full Page, Visible Area, or Custom Drag Selection.
+- **Free built-in offline editor**: Blur/Pixelate sensitive info, Highlight, Arrow, Rectangle, Text callout, Crop, and Undo — no "Pro" paywall.
+- **Pure-JS offline PDF export**: generates crisp single-page or multi-page A4/Letter PDFs locally with zero external libraries or cloud uploads.
+- **Minimal privacy-first permissions**: uses `activeTab` only — zero `<all_urls>`, zero native messaging binaries, zero background tracking, zero watermarks.
+
+## Load Locally in Firefox
+
+1. Clone or download this repository.
+2. Open `about:debugging#/runtime/this-firefox` in Firefox.
+3. Click **Load Temporary Add-on…** and select `manifest.json`.
+
+## More Free Open-Source Tools by SaudaLabs
+
+- [Top Posts for Instagram – Sort & Search](https://addons.mozilla.org/en-US/firefox/addon/top-posts-for-instagram/)
+- [YouTube Transcript Exporter – Copy & SRT](https://addons.mozilla.org/en-US/firefox/addon/youtube-transcript-exporter/)
+- [Bookmarks Search & Export for X (Twitter)](https://addons.mozilla.org/en-US/firefox/addon/x-bookmarks-search-export/)
+- [AI Chat Exporter – ChatGPT, Claude & Gemini](https://addons.mozilla.org/en-US/firefox/addon/ai-chat-exporter-saudalabs/)
+- [Full Page Capture – PNG, JPG & PDF](https://addons.mozilla.org/en-US/firefox/addon/full-page-capture-png-jpg-pdf/)
+
+Built by **SaudaLabs** — 100% free, local, zero-tracking tools that let you own your data.
+Want a new feature or a brand-new free extension? [Support or request on Ko-fi](https://ko-fi.com/saudalabs) · [Free DMCA-safe music (WAV + MIDI) on Gumroad](https://saudalabs.gumroad.com)

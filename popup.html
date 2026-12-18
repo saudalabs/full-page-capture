@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Full Page Capture – PNG, JPG &amp; PDF</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #121826;
+    --card-hover: #182236;
+    --border: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --emerald: #10b981;
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 320px;
+    margin: 0;
+    padding: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .header img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .privacy-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 10px;
+    margin-bottom: 11px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.10);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    color: #34d399;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .status-box {
+    display: none;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+  }
+  .status-box.error {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.38);
+    color: #fca5a5;
+  }
+  .status-box.visible { display: block; }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .btn {
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--card-hover);
+    border-color: #38bdf8;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  .btn-primary {
+    border-color: rgba(56, 189, 248, 0.35);
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.10));
+  }
+  .icon-box {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #1a2438;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .btn-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .btn-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .btn-desc {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .footer a:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon-48.png" alt="">
+    <div>
+      <div class="title">Full Page Capture</div>
+      <div class="subtitle">PNG, JPG &amp; PDF · Free Blur Editor</div>
+    </div>
+  </div>
+
+  <div class="privacy-pill">
+    <span>activeTab only · Zero &lt;all_urls&gt; · 100% local</span>
+  </div>
+
+  <div class="status-box" id="statusBox"></div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="btnFull">
+      <span class="icon-box">📄</span>
+      <span class="btn-text">
+        <span class="btn-title">Capture Entire Page</span>
+        <span class="btn-desc">Auto-scroll, hide sticky headers &amp; stitch</span>
+      </span>
+    </button>
+
+    <button type="button" class="btn" id="btnVisible">
+      <span class="icon-box">🖥️</span>
+      <span class="btn-text">
+        <span class="btn-title">Capture Visible Area</span>
+        <span class="btn-desc">Instant 1-click viewport screenshot</span>
+      </span>
+    </button>
+
+    <button type="button" class="btn" id="btnRegion">
+      <span class="icon-box">✂️</span>
+      <span class="btn-text">
+        <span class="btn-title">Capture Selected Region</span>
+        <span class="btn-desc">Drag crosshair box on any part of screen</span>
+      </span>
+    </button>
+  </div>
+
+  <div class="footer">
+    <span>Zero tracking · No paywall · By SaudaLabs</span>
+    <a href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener noreferrer">Support on Ko-fi ☕</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

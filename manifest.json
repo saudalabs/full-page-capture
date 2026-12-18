@@ -1,0 +1,42 @@
+{
+  "manifest_version": 2,
+  "name": "Full Page Capture – PNG, JPG & PDF",
+  "version": "1.0.0",
+  "description": "Capture full web pages, visible areas, or custom regions cleanly to PNG, JPG & PDF. Built-in privacy blur & annotations. 100% local, zero tracking.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "activeTab"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "browser_action": {
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
+    },
+    "default_title": "Full Page Capture – PNG, JPG & PDF",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{7f24986c-f322-4f38-93f8-07f280beff94}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}
