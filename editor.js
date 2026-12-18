@@ -1,3 +1,5 @@
+// The editor tab: stitches the captured frames into one canvas, offers blur, highlight and
+// red-box tools, and exports to PNG, JPG, PDF, clipboard or the printer. Everything stays on this machine.
 (() => {
   'use strict';
 
@@ -15,6 +17,7 @@
     for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
   }
 
+  // The pure-JS PDF builder lives in pdf-export.js, which is loaded before this file.
   const pdfLib = globalThis.SAUDALABS_PDF_EXPORT;
 
   const canvas = document.getElementById('editorCanvas');
@@ -39,19 +42,24 @@
   const btnCopy = document.getElementById('btnCopy');
   const btnPrint = document.getElementById('btnPrint');
 
+  // Editor state: current tool, zoom mode, the title used for file names, and the capture's pixel ratio.
   let activeTool = 'blur';
   let fitWidth = true;
   let captureTitle = 'full-page-capture';
   let dprScale = 1;
   const undoStack = [];
+  // Undo keeps pixel snapshots, which get heavy fast: we cap both the number of steps and the total bytes
+  // (oldest go first, but the newest edit can always be undone).
   const MAX_UNDO = 25;
   const MAX_UNDO_BYTES = 200 * 1024 * 1024;
   let undoBytes = 0;
 
+  // Current drag, in canvas pixels (not screen pixels, which differ when the image is scaled to fit).
   let dragging = false;
   let startCanvasPt = null;
   let curCanvasPt = null;
 
+  // Short message next to the hint; clears itself unless someone replaced it in the meantime.
   function showToast(msg, duration = 2600) {
     toastMsg.textContent = msg;
     if (duration > 0) {
@@ -61,6 +69,7 @@
     }
   }
 
+  // Banner for things worth reading twice (errors, truncation). Empty text hides it.
   function showBanner(msg) {
     if (!msg) {
       noticeBanner.textContent = '';
@@ -71,6 +80,7 @@
     noticeBanner.classList.add('visible');
   }
 
+  // Promise wrapper for runtime.sendMessage, because Chrome likes callbacks and Firefox likes promises.
   function sendRuntimeMessage(msg) {
     return new Promise((resolve, reject) => {
       try {
@@ -85,6 +95,7 @@
     });
   }
 
+  // Decodes one frame; we wait for onload because drawing a half-loaded image is abstract art nobody asked for.
   function loadImage(dataUrl) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -94,6 +105,7 @@
     });
   }
 
+  // Turns a page title into a file name that every operating system will accept.
   function sanitizeFilename(name) {
     const clean = (name || 'capture')
       .replace(/[<>:"/\\|?*\x00-\x1f]/g, '-')
@@ -104,6 +116,7 @@
     return clean || 'saudalabs-capture';
   }
 
+  // Classic invisible link click. The URL is revoked a few seconds later, once the download has started.
   function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -115,6 +128,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
+  // Switches tool, highlights its button and swaps the hint text.
   function setActiveTool(tool) {
     activeTool = tool;
     const map = {
@@ -141,6 +155,7 @@
     btnUndo.disabled = undoStack.length === 0;
   }
 
+  // Saves the pixels about to be changed, then trims the history by count and bytes.
   function pushUndoRegion(rx, ry, rw, rh) {
     const imageData = ctx.getImageData(rx, ry, rw, rh);
     undoStack.push({ rx, ry, rw, rh, imageData });
@@ -152,6 +167,7 @@
     updateUndoButton();
   }
 
+  // Puts the saved pixels back, as if nothing happened.
   function undoLast() {
     const entry = undoStack.pop();
     if (!entry) return;
@@ -161,6 +177,8 @@
     showToast(t('fpc_toastUndo'));
   }
 
+  // Pixelate by replacing each block with its average colour. Blocks are at least 10 px wide,
+  // so a blurred password stays a rumour.
   function applyPixelate(rx, ry, rw, rh) {
     const imgData = ctx.getImageData(rx, ry, rw, rh);
     const data = imgData.data;
@@ -207,6 +225,7 @@
     ctx.putImageData(imgData, rx, ry);
   }
 
+  // Translucent yellow marker pen with a thin edge, scaled by pixel ratio so it stays visible on sharp screens.
   function applyHighlight(rx, ry, rw, rh) {
     ctx.save();
     ctx.fillStyle = 'rgba(250, 204, 21, 0.36)';
@@ -217,6 +236,7 @@
     ctx.restore();
   }
 
+  // Red rectangle outline. The inset keeps the stroke inside the area you dragged.
   function applyCallout(rx, ry, rw, rh) {
     ctx.save();
     const lw = Math.max(3, Math.round(3 * dprScale));
@@ -226,6 +246,7 @@
     ctx.restore();
   }
 
+  // Mouse position on screen -> pixel on the canvas (the canvas is often displayed smaller than it really is).
   function clientToCanvasCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / Math.max(1, rect.width);
@@ -235,6 +256,7 @@
     return { x, y };
   }
 
+  // The dashed rectangle that follows the mouse while dragging, drawn in display pixels.
   function updatePreviewOverlay() {
     if (!dragging || !startCanvasPt || !curCanvasPt) {
       previewBox.style.display = 'none';
@@ -267,6 +289,7 @@
     }
   }
 
+  // Drag handling: mousedown starts, mousemove previews, mouseup applies the tool (tiny drags are treated as accidents).
   canvas.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || activeTool === 'pan' || !canvas.width) return;
     e.preventDefault();
@@ -301,6 +324,7 @@
     else if (activeTool === 'callout') applyCallout(rx, ry, rw, rh);
   });
 
+  // Ctrl/Cmd+Z, the only shortcut, and the only one you will ever need.
   window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
@@ -308,6 +332,7 @@
     }
   });
 
+  // Toolbar wiring.
   toolBlur.addEventListener('click', () => setActiveTool('blur'));
   toolHighlight.addEventListener('click', () => setActiveTool('highlight'));
   toolCallout.addEventListener('click', () => setActiveTool('callout'));
@@ -321,6 +346,7 @@
     btnZoom.textContent = t(fitWidth ? 'fpc_zoomFit' : 'fpc_zoom100');
   });
 
+  // Exports. The JPG gets a white background first: JPEG has no transparency and would otherwise turn it black.
   btnPng.addEventListener('click', () => {
     canvas.toBlob((blob) => {
       if (!blob) return;
@@ -344,6 +370,7 @@
     }, 'image/jpeg', 0.92);
   });
 
+  // PDF export, as A4 pages or as one long page; errors land in the banner instead of vanishing.
   btnPdf.addEventListener('click', () => {
     try {
       if (!canvas.width || !canvas.height) throw new Error(t('fpc_errEmptyCanvas'));
@@ -357,6 +384,7 @@
     }
   });
 
+  // Clipboard access can be refused by the browser; in that case we point at the download button.
   btnCopy.addEventListener('click', async () => {
     try {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -372,12 +400,15 @@
     window.print();
   });
 
+  // Closing or reloading with edits asks first: edits live only in this tab.
   window.addEventListener('beforeunload', (e) => {
     if (undoStack.length === 0) return;
     e.preventDefault();
     e.returnValue = '';
   });
 
+  // Draws the capture on the canvas. Visible mode copies one frame, region mode crops it, and full-page mode
+  // places each frame at its scroll offset (scaled to device pixels) on a white page, clipped at the canvas height limit.
   async function renderCapturePayload(payload) {
     captureTitle = payload.title || 'saudalabs-capture';
     document.title = `${captureTitle} – Full Page Capture`;
@@ -453,6 +484,8 @@
     }
   }
 
+  // Entry point: find the capture id in the URL, get the header and the frames from the background, then render.
+  // If the background forgot the capture, extension storage may still remember it.
   async function init() {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
@@ -486,4 +519,6 @@
 
   applyStaticTexts();
   init();
+
+  // Congratulations, you reached the end of the editor: no pixel was harmed on the way.
 })();

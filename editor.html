@@ -216,6 +216,7 @@
 </style>
 </head>
 <body>
+  <!-- Layout, top to bottom: toolbar, notice banner, hint bar, canvas stage, support bar. Texts are filled in by editor.js. -->
   <div class="app">
     <div class="toolbar">
       <div class="brand">
@@ -224,6 +225,7 @@
         <span class="dims-pill" id="dimsBadge" data-i18n="fpc_edLoading">Loading…</span>
       </div>
 
+      <!-- Annotation tools, undo and zoom -->
       <div class="group">
         <button type="button" class="tool-btn active" id="toolBlur" data-i18n-title="fpc_toolBlurTip" data-i18n="fpc_toolBlur" title="Drag to pixelate sensitive info">Blur / Pixelate</button>
         <button type="button" class="tool-btn" id="toolHighlight" data-i18n-title="fpc_toolHighlightTip" data-i18n="fpc_toolHighlight" title="Drag yellow highlight box">Highlight</button>
@@ -234,6 +236,7 @@
         <button type="button" class="tool-btn active" id="btnZoom" data-i18n-title="fpc_zoomTip" data-i18n="fpc_zoomFit" title="Toggle Fit Width / 100%">Fit Width</button>
       </div>
 
+      <!-- Export buttons -->
       <div class="group">
         <button type="button" class="exp-btn exp-primary" id="btnPng" data-i18n="fpc_dlPng">Download PNG</button>
         <button type="button" class="exp-btn" id="btnJpg" data-i18n="fpc_dlJpg">Download JPG</button>
@@ -254,6 +257,7 @@
       <span class="toast" id="toastMsg"></span>
     </div>
 
+    <!-- The capture itself; the dashed preview box follows the mouse while dragging -->
     <div class="stage">
       <div class="canvas-wrap" id="canvasWrap">
         <canvas id="editorCanvas" class="fit-width"></canvas>
@@ -267,6 +271,7 @@
     </div>
   </div>
 
+  <!-- pdf-export.js first: editor.js expects its PDF builder to exist -->
   <script src="pdf-export.js"></script>
   <script src="editor.js"></script>
 </body>

@@ -1,6 +1,9 @@
+// Background brain of the capture: it asks the page to scroll, takes a screenshot per
+// step, and hands the pile of frames to the editor tab. No servers, no accounts, no drama.
 (() => {
   'use strict';
 
+  // Firefox says `browser`, Chrome says `chrome`; we politely answer to both.
   const api = typeof browser !== 'undefined' ? browser : chrome;
   const actionApi = api.browserAction || api.action;
 
@@ -9,19 +12,27 @@
     return api.i18n.getMessage(key, values.map(String)) || key;
   }
 
+  // Canvas safety rails: browsers crash or silently give up on huge canvases, so we cap the
+  // side length and the total pixel count. Measured in device pixels, because that is what bites.
   const MAX_CANVAS_SIDE_PX = 32000;
   const MAX_CANVAS_AREA_PX = 100000000;
   const STORAGE_PAYLOAD_MAX_BYTES = 4 * 1024 * 1024;
+  // captureVisibleTab is rate limited (about 2 calls per second);
+  // 560 ms keeps us just under the bouncer's radar.
   const CAPTURE_MIN_INTERVAL_MS = 560;
+  // How long a finished capture may wait for its editor tab before we forget it ever happened.
   const CAPTURE_TTL_MS = 15 * 60 * 1000;
 
+  // Finished captures waiting for the editor to pick them up (id -> payload). Lives in memory only.
   const pendingCaptures = new Map();
   let lastCaptureTs = 0;
 
+  // Tiny promise-flavoured nap.
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
+  // Pages we are not allowed to touch (browser internals, extension stores). Asking nicely does not help.
   function isRestrictedUrl(url) {
     if (!url || typeof url !== 'string') return true;
     const lower = url.toLowerCase();
@@ -37,6 +48,7 @@
     );
   }
 
+  // Shows progress such as 3/12 on the toolbar icon. Failing silently is fine: it is only decoration.
   function setBadge(text) {
     if (!actionApi || !actionApi.setBadgeText) return;
     try {
@@ -47,6 +59,8 @@
     } catch (_) {}
   }
 
+  // The next few call* helpers wrap callback-style and promise-style APIs in one promise,
+  // so the same code runs in Chrome and Firefox without anyone getting hurt.
   function callTabsQuery(queryInfo) {
     return new Promise((resolve, reject) => {
       try {
@@ -103,6 +117,7 @@
     });
   }
 
+  // Injects the page-side helper, using whichever scripting API this browser prefers.
   function injectHelperScript(tabId) {
     if (api.scripting && api.scripting.executeScript) {
       return api.scripting.executeScript({
@@ -123,6 +138,7 @@
     });
   }
 
+  // Ping first, inject only if nobody answers: the helper guards itself, but why make it do extra work.
   async function ensureHelperInjected(tabId) {
     try {
       const ping = await callTabsSendMessage(tabId, { type: 'SAUDALABS_FPC_PING' });
@@ -131,6 +147,7 @@
     await injectHelperScript(tabId);
   }
 
+  // One raw screenshot of the visible tab, as a PNG data URL.
   function captureVisibleRaw(windowId) {
     return new Promise((resolve, reject) => {
       try {
@@ -145,6 +162,8 @@
     });
   }
 
+  // Screenshot with manners: waits for the rate-limit window and retries a couple of times
+  // when the browser complains about quota.
   async function captureVisiblePaced(windowId) {
     const elapsed = Date.now() - lastCaptureTs;
     if (elapsed < CAPTURE_MIN_INTERVAL_MS) {
@@ -198,6 +217,9 @@
     } catch (_) {}
   }
 
+  // Keeps at most five captures and forgets each after its TTL, so memory does not
+  // turn into a hoarder's attic.
+  // Entries are NOT removed when the editor reads them: a reload (F5) should still work.
   function storePayload(payload) {
     const now = Date.now();
     for (const [key, item] of pendingCaptures.entries()) {
@@ -213,6 +235,10 @@
     setTimeout(() => pendingCaptures.delete(payload.id), CAPTURE_TTL_MS);
   }
 
+  // Stores the capture, opens the editor tab and points it at the capture id.
+  // Where extension storage exists (the toolkit build), small captures also get a copy there,
+  // so a reload still works after the background process has gone for a nap.
+  // Big ones stay in memory only: storage has a quota.
   async function openEditorWithPayload(payload) {
     storePayload(payload);
     if (api.storage && api.storage.local) {
@@ -227,6 +253,7 @@
     await callTabsCreate({ url });
   }
 
+  // The tab we were asked about, or else whatever the user is looking at right now.
   async function resolveTargetTab(tabId) {
     if (tabId) return await callTabsGet(tabId);
     const tabs = await callTabsQuery({ active: true, currentWindow: true });
@@ -234,6 +261,7 @@
     return tabs[0];
   }
 
+  // Visible-area mode: one screenshot, no scrolling, no suspense.
   async function captureVisibleArea(tab) {
     const dataUrl = await captureVisiblePaced(tab.windowId);
     const id = `cap_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -249,6 +277,8 @@
     return { ok: true };
   }
 
+  // Full-page mode: measure the page, scroll down one screen at a time, screenshot each stop.
+  // The editor stitches the frames together later: they simply sit one below the other.
   async function captureFullPage(tab) {
     if (isRestrictedUrl(tab.url)) {
       throw new Error(t('fpc_errRestrictedFull'));
@@ -266,6 +296,8 @@
     const stepH = Math.max(1, m.clientH || m.viewportH);
     const maxCanvasHeightPx = computeMaxCanvasHeightPx(m.viewportW, dpr);
     const maxCssHeight = Math.max(m.viewportH, Math.floor(maxCanvasHeightPx / dpr));
+    // Anything beyond the canvas limit is cut off, and the editor shows a banner
+    // saying so (no silent haircuts).
     const effectiveHeight = Math.min(m.scrollHeight, maxCssHeight);
     const truncated = m.scrollHeight > maxCssHeight;
     const estimatedSteps = Math.max(1, Math.ceil(effectiveHeight / stepH));
@@ -275,6 +307,9 @@
     let y = 0;
 
     try {
+      // Hard stop at 80 screens: an infinite-scroll feed would otherwise keep us scrolling
+      // until the sun burns out. The first frame hides only bottom bars (cookie banners);
+      // later frames hide every fixed header, or it would repeat in each slice.
       for (let step = 0; step < 80; step += 1) {
         const maxValidScrollY = Math.max(0, m.scrollHeight - stepH);
         const targetY = Math.min(y, maxValidScrollY);
@@ -292,6 +327,7 @@
         const actualY = scrollRes && typeof scrollRes.actualY === 'number' ? scrollRes.actualY : targetY;
         const actualX = scrollRes && typeof scrollRes.actualX === 'number' ? scrollRes.actualX : 0;
 
+        // The page refused to scroll any further, so we have reached the bottom (or a very stubborn page).
         if (step > 0 && actualY <= prevActualY) {
           break;
         }
@@ -305,6 +341,7 @@
         }
         y = actualY + stepH;
       }
+    // Whatever happened above, put the page back the way we found it and clear the badge.
     } finally {
       setBadge('');
       try {
@@ -344,6 +381,8 @@
     return { ok: true };
   }
 
+  // Region mode, part 1: ask the page to draw the crosshair overlay.
+  // The actual capture happens once the user lets go of the mouse.
   async function startRegionCapture(tab) {
     if (isRestrictedUrl(tab.url)) {
       throw new Error(t('fpc_errRestrictedRegion'));
@@ -353,6 +392,7 @@
     return { ok: true };
   }
 
+  // Region mode, part 2: the page reports the rectangle; we screenshot the tab and let the editor crop it.
   async function handleRegionSelected(rect, senderTab) {
     const tab = senderTab || (await resolveTargetTab(null));
     const dataUrl = await captureVisiblePaced(tab.windowId);
@@ -372,6 +412,8 @@
     });
   }
 
+  // Message desk: capture requests from the popup, the selected region from the page,
+  // and the editor asking for its capture (header first, then each frame on its own).
   api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!msg || typeof msg.type !== 'string') return undefined;
 
@@ -407,6 +449,7 @@
       return false;
     }
 
+    // One frame per message keeps every reply far below the browser's message size limit.
     if (msg.type === 'SAUDALABS_FPC_GET_FRAME') {
       const payload = pendingCaptures.get(msg.id);
       const frame = payload && payload.frames[msg.index];
@@ -420,4 +463,6 @@
 
     return undefined;
   });
+
+  // If you are reading this, you have outlasted a scroll loop, a rate limiter and a message size limit. Well scrolled!
 })();

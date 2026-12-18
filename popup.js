@@ -1,3 +1,5 @@
+// Toolbar popup: three buttons, one status line. It does no capturing itself; it just asks the
+// background to do it and closes when the job is done (or shows the error if it is not).
 (() => {
   'use strict';
 
@@ -19,6 +21,7 @@
   const btnRegion = document.getElementById('btnRegion');
   const buttons = [btnFull, btnVisible, btnRegion];
 
+  // Shows a message in the status box (blue for progress, red for trouble); empty text hides it.
   function setStatus(text, isError = false) {
     if (!text) {
       statusBox.textContent = '';
@@ -29,12 +32,14 @@
     statusBox.className = isError ? 'status-box error visible' : 'status-box visible';
   }
 
+  // Disables the buttons while a capture runs, so impatient double clicks do not start two.
   function setBusy(busy) {
     for (const b of buttons) {
       b.disabled = busy;
     }
   }
 
+  // Promise wrapper for runtime.sendMessage (callbacks in Chrome, promises in Firefox).
   function sendRuntimeMessage(msg) {
     return new Promise((resolve, reject) => {
       try {
@@ -49,6 +54,7 @@
     });
   }
 
+  // The tab the user is looking at, which is the one they want captured.
   function getActiveTab() {
     return new Promise((resolve, reject) => {
       try {
@@ -65,6 +71,7 @@
     });
   }
 
+  // Runs one capture mode ('full', 'visible' or 'region') and reports how it went.
   async function triggerCapture(mode) {
     setStatus('');
     setBusy(true);
@@ -105,4 +112,6 @@
   btnFull.addEventListener('click', () => triggerCapture('full'));
   btnVisible.addEventListener('click', () => triggerCapture('visible'));
   btnRegion.addEventListener('click', () => triggerCapture('region'));
+
+  // You made it to the end of the popup. Your reward: three buttons and our gratitude.
 })();

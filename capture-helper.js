@@ -1,6 +1,10 @@
+// Page-side helper: injected into the tab being captured. It measures the page, scrolls it,
+// hides things that would be stitched twice, and draws the region-selection crosshair.
+// It is the only part of the extension that touches the page, so it tiptoes and cleans up after itself.
 (() => {
   'use strict';
 
+  // Injected twice? Then the second copy quietly leaves, instead of registering every listener twice.
   if (window.__SAUDALABS_FPC_HELPER__) {
     return;
   }
@@ -12,10 +16,13 @@
   function t(key, ...values) {
     return api.i18n.getMessage(key, values.map(String)) || key;
   }
+  // Ids and attribute are namespaced so we cannot collide with whatever the page already owns.
   const STYLE_ID = 'saudalabs-fpc-capture-style';
   const OVERLAY_ID = 'saudalabs-fpc-region-overlay';
   const HIDE_ATTR = 'data-saudalabs-fpc-hidden';
 
+  // Two animation frames plus a short delay: gives the page time to repaint after a scroll,
+  // or the screenshot catches it mid-blink.
   function waitFramesAndDelay(ms = 65) {
     return new Promise((resolve) => {
       requestAnimationFrame(() => {
@@ -26,6 +33,7 @@
     });
   }
 
+  // Turns off smooth scrolling (we would screenshot the page mid-glide) and defines the 'hidden' look for pinned elements.
   function injectCaptureStyle() {
     let style = document.getElementById(STYLE_ID);
     if (!style) {
@@ -81,6 +89,7 @@
     }
   }
 
+  // Reports page size, viewport size, pixel ratio and where the user was scrolled, so everything can be put back afterwards.
   function getMetrics() {
     const docEl = document.documentElement;
     const body = document.body;
@@ -118,6 +127,8 @@
     };
   }
 
+  // Scrolls, waits, then hides pinned elements. The order matters: sticky headers only reveal
+  // whether they are 'stuck' once the page has reached its new position.
   async function scrollToAndSettle(msg) {
     window.scrollTo(msg.x || 0, msg.y || 0);
     await waitFramesAndDelay(70);
@@ -130,6 +141,7 @@
     };
   }
 
+  // Cleanup crew: unhides everything, removes our style tag and scrolls the user back to where they were.
   function restorePage(msg) {
     const pinned = document.querySelectorAll(`[${HIDE_ATTR}]`);
     for (let i = 0; i < pinned.length; i += 1) {
@@ -141,6 +153,8 @@
     return { ok: true };
   }
 
+  // Draws a dim overlay where the user drags a rectangle. Escape, right-click or a tiny box cancel it.
+  // The rectangle is reported to the background, which takes the screenshot.
   function startRegionSelect() {
     const existing = document.getElementById(OVERLAY_ID);
     if (existing) existing.remove();
@@ -209,6 +223,7 @@
     let startY = 0;
     let rect = { x: 0, y: 0, width: 0, height: 0 };
 
+    // Removes the overlay and its keyboard listener (the only listener living outside the overlay).
     function cleanup() {
       window.removeEventListener('keydown', onKeyDown, true);
       overlay.remove();
@@ -222,6 +237,7 @@
       }
     }
 
+    // Keeps the rectangle inside the window and updates the box plus the size badge.
     function updateBox(curX, curY) {
       const x = Math.max(0, Math.min(startX, curX));
       const y = Math.max(0, Math.min(startY, curY));
@@ -294,6 +310,7 @@
     return { ok: true };
   }
 
+  // Message desk for the background: ping, metrics, scroll, restore and start-region. Anything else is ignored.
   api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (!msg || typeof msg.type !== 'string') return undefined;
 
@@ -326,4 +343,6 @@
 
     return undefined;
   });
+
+  // You scrolled all the way down here without a single sticky header in sight: take a bow.
 })();
