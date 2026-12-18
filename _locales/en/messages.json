@@ -1,0 +1,209 @@
+{
+  "fpc_extDescription": {
+    "message": "Capture full pages, visible areas or regions as PNG, JPG & PDF. Privacy blur and annotations built in. 100% local, zero tracking."
+  },
+  "fpc_edTitle": {
+    "message": "Capture Editor – Full Page Capture by SaudaLabs"
+  },
+  "fpc_edLoading": {
+    "message": "Loading…"
+  },
+  "fpc_edReady": {
+    "message": "Ready"
+  },
+  "fpc_edError": {
+    "message": "Error"
+  },
+  "fpc_toolBlur": {
+    "message": "Blur / Pixelate"
+  },
+  "fpc_toolBlurTip": {
+    "message": "Drag to pixelate sensitive info"
+  },
+  "fpc_toolHighlight": {
+    "message": "Highlight"
+  },
+  "fpc_toolHighlightTip": {
+    "message": "Drag yellow highlight box"
+  },
+  "fpc_toolCallout": {
+    "message": "Red Box"
+  },
+  "fpc_toolCalloutTip": {
+    "message": "Drag red callout border"
+  },
+  "fpc_toolPan": {
+    "message": "View"
+  },
+  "fpc_toolPanTip": {
+    "message": "Inspect without drawing"
+  },
+  "fpc_undo": {
+    "message": "Undo"
+  },
+  "fpc_undoTip": {
+    "message": "Undo last edit (Ctrl+Z)"
+  },
+  "fpc_zoomTip": {
+    "message": "Toggle Fit Width / 100%"
+  },
+  "fpc_zoomFit": {
+    "message": "Fit Width"
+  },
+  "fpc_zoom100": {
+    "message": "100% Zoom"
+  },
+  "fpc_dlPng": {
+    "message": "Download PNG"
+  },
+  "fpc_dlJpg": {
+    "message": "Download JPG"
+  },
+  "fpc_pdfModeTip": {
+    "message": "PDF page layout"
+  },
+  "fpc_pdfA4": {
+    "message": "PDF: A4 Pages"
+  },
+  "fpc_pdfSingle": {
+    "message": "PDF: Single Page"
+  },
+  "fpc_dlPdf": {
+    "message": "Download PDF"
+  },
+  "fpc_copy": {
+    "message": "Copy Image"
+  },
+  "fpc_print": {
+    "message": "Print"
+  },
+  "fpc_hintBlur": {
+    "message": "Drag any rectangle on the image to pixelate sensitive info (passwords, emails, prices). 100% local & free."
+  },
+  "fpc_hintHighlight": {
+    "message": "Drag a translucent yellow highlight over key text or numbers."
+  },
+  "fpc_hintCallout": {
+    "message": "Drag a crisp red callout border to draw attention to bugs or UI details."
+  },
+  "fpc_hintPan": {
+    "message": "View mode active — switch to Blur, Highlight, or Red Box to annotate."
+  },
+  "fpc_kofiText": {
+    "message": "100% free & open source by SaudaLabs — if this saved you time, buy a coffee or request a feature on Ko-fi ☕"
+  },
+  "fpc_kofiLink": {
+    "message": "Support on Ko-fi ↗"
+  },
+  "fpc_toastUndo": {
+    "message": "Undid last edit"
+  },
+  "fpc_toastPng": {
+    "message": "PNG downloaded"
+  },
+  "fpc_toastJpg": {
+    "message": "JPG downloaded (92% quality)"
+  },
+  "fpc_toastPdfOne": {
+    "message": "PDF downloaded (1 page)"
+  },
+  "fpc_toastPdfMany": {
+    "message": "PDF downloaded ($1 pages)"
+  },
+  "fpc_pdfFailed": {
+    "message": "PDF export failed: $1"
+  },
+  "fpc_toastCopied": {
+    "message": "Image copied to clipboard!"
+  },
+  "fpc_toastClipboardBlocked": {
+    "message": "Clipboard blocked — use Download PNG"
+  },
+  "fpc_errEncodePng": {
+    "message": "Could not encode PNG."
+  },
+  "fpc_errEmptyCanvas": {
+    "message": "Cannot export empty canvas to PDF"
+  },
+  "fpc_errDecodeFrame": {
+    "message": "Failed to decode captured image frame."
+  },
+  "fpc_errNoFrames": {
+    "message": "No screenshot frames found."
+  },
+  "fpc_bannerTruncated": {
+    "message": "Page exceeded safe browser canvas height limit (~$1 px). Top portion was captured cleanly without crashing."
+  },
+  "fpc_errNoId": {
+    "message": "No capture ID specified. Click the extension icon on any webpage to capture."
+  },
+  "fpc_errLoadCapture": {
+    "message": "Could not load capture."
+  },
+  "fpc_errExpired": {
+    "message": "Capture expired or not found."
+  },
+  "fpc_errNoActiveTab": {
+    "message": "No active browser tab found."
+  },
+  "fpc_errRestrictedFull": {
+    "message": "Browser internal pages and extension stores cannot be scrolled/captured."
+  },
+  "fpc_errMetrics": {
+    "message": "Could not inspect page dimensions."
+  },
+  "fpc_errRestrictedRegion": {
+    "message": "Cannot inject region selector on browser internal pages or stores."
+  },
+  "fpc_errUnknownMode": {
+    "message": "Unknown capture mode: $1"
+  },
+  "fpc_errCaptureTab": {
+    "message": "Could not capture visible tab"
+  },
+  "fpc_errCaptureFailed": {
+    "message": "Capture failed."
+  },
+  "fpc_regionBanner": {
+    "message": "Drag to select capture region · Press Esc to cancel"
+  },
+  "fpc_popSubtitle": {
+    "message": "PNG, JPG & PDF · Free Blur Editor"
+  },
+  "fpc_popPrivacy": {
+    "message": "activeTab only · Zero <all_urls> · 100% local"
+  },
+  "fpc_popFullTitle": {
+    "message": "Capture Entire Page"
+  },
+  "fpc_popFullDesc": {
+    "message": "Auto-scroll, hide sticky headers & stitch"
+  },
+  "fpc_popVisibleTitle": {
+    "message": "Capture Visible Area"
+  },
+  "fpc_popVisibleDesc": {
+    "message": "Instant 1-click viewport screenshot"
+  },
+  "fpc_popRegionTitle": {
+    "message": "Capture Selected Region"
+  },
+  "fpc_popRegionDesc": {
+    "message": "Drag crosshair box on any part of screen"
+  },
+  "fpc_popFooter": {
+    "message": "Zero tracking · No paywall · By SaudaLabs"
+  },
+  "fpc_popKofi": {
+    "message": "Support on Ko-fi ☕"
+  },
+  "fpc_popStatusFull": {
+    "message": "Scrolling & stitching page… please keep this tab open."
+  },
+  "fpc_popStatusVisible": {
+    "message": "Capturing visible viewport…"
+  },
+  "fpc_popStatusRegion": {
+    "message": "Opening crosshair selector on page…"
+  }
+}

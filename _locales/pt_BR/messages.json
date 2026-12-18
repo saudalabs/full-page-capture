@@ -1,0 +1,209 @@
+{
+  "fpc_extDescription": {
+    "message": "Capture páginas inteiras, áreas visíveis ou regiões em PNG, JPG e PDF. Desfoque e anotações embutidos. 100% local, sem rastreio."
+  },
+  "fpc_edTitle": {
+    "message": "Editor de captura – Full Page Capture da SaudaLabs"
+  },
+  "fpc_edLoading": {
+    "message": "Carregando…"
+  },
+  "fpc_edReady": {
+    "message": "Pronto"
+  },
+  "fpc_edError": {
+    "message": "Erro"
+  },
+  "fpc_toolBlur": {
+    "message": "Desfocar / Pixelar"
+  },
+  "fpc_toolBlurTip": {
+    "message": "Arraste para pixelar informações sensíveis"
+  },
+  "fpc_toolHighlight": {
+    "message": "Destacar"
+  },
+  "fpc_toolHighlightTip": {
+    "message": "Arraste para criar um destaque amarelo"
+  },
+  "fpc_toolCallout": {
+    "message": "Caixa vermelha"
+  },
+  "fpc_toolCalloutTip": {
+    "message": "Arraste para desenhar uma borda vermelha de destaque"
+  },
+  "fpc_toolPan": {
+    "message": "Visualizar"
+  },
+  "fpc_toolPanTip": {
+    "message": "Inspecione sem desenhar"
+  },
+  "fpc_undo": {
+    "message": "Desfazer"
+  },
+  "fpc_undoTip": {
+    "message": "Desfazer a última edição (Ctrl+Z)"
+  },
+  "fpc_zoomTip": {
+    "message": "Alternar entre ajustar à largura e 100%"
+  },
+  "fpc_zoomFit": {
+    "message": "Ajustar à largura"
+  },
+  "fpc_zoom100": {
+    "message": "Zoom 100%"
+  },
+  "fpc_dlPng": {
+    "message": "Baixar PNG"
+  },
+  "fpc_dlJpg": {
+    "message": "Baixar JPG"
+  },
+  "fpc_pdfModeTip": {
+    "message": "Layout das páginas do PDF"
+  },
+  "fpc_pdfA4": {
+    "message": "PDF: páginas A4"
+  },
+  "fpc_pdfSingle": {
+    "message": "PDF: página única"
+  },
+  "fpc_dlPdf": {
+    "message": "Baixar PDF"
+  },
+  "fpc_copy": {
+    "message": "Copiar imagem"
+  },
+  "fpc_print": {
+    "message": "Imprimir"
+  },
+  "fpc_hintBlur": {
+    "message": "Arraste um retângulo sobre a imagem para pixelar informações sensíveis (senhas, e-mails, preços). 100% local e gratuito."
+  },
+  "fpc_hintHighlight": {
+    "message": "Arraste um destaque amarelo translúcido sobre textos ou números importantes."
+  },
+  "fpc_hintCallout": {
+    "message": "Arraste uma borda vermelha nítida para chamar a atenção para bugs ou detalhes da interface."
+  },
+  "fpc_hintPan": {
+    "message": "Modo de visualização ativo — escolha Desfocar, Destacar ou Caixa vermelha para anotar."
+  },
+  "fpc_kofiText": {
+    "message": "100% gratuito e de código aberto, da SaudaLabs — se isto poupou seu tempo, pague um café ou peça um recurso no Ko-fi ☕"
+  },
+  "fpc_kofiLink": {
+    "message": "Apoie no Ko-fi ↗"
+  },
+  "fpc_toastUndo": {
+    "message": "Última edição desfeita"
+  },
+  "fpc_toastPng": {
+    "message": "PNG baixado"
+  },
+  "fpc_toastJpg": {
+    "message": "JPG baixado (qualidade de 92%)"
+  },
+  "fpc_toastPdfOne": {
+    "message": "PDF baixado (1 página)"
+  },
+  "fpc_toastPdfMany": {
+    "message": "PDF baixado ($1 páginas)"
+  },
+  "fpc_pdfFailed": {
+    "message": "Falha ao exportar o PDF: $1"
+  },
+  "fpc_toastCopied": {
+    "message": "Imagem copiada para a área de transferência!"
+  },
+  "fpc_toastClipboardBlocked": {
+    "message": "Área de transferência bloqueada — use Baixar PNG"
+  },
+  "fpc_errEncodePng": {
+    "message": "Não foi possível gerar o PNG."
+  },
+  "fpc_errEmptyCanvas": {
+    "message": "Não dá para exportar uma imagem vazia para PDF."
+  },
+  "fpc_errDecodeFrame": {
+    "message": "Não foi possível ler um dos quadros da captura."
+  },
+  "fpc_errNoFrames": {
+    "message": "Nenhum quadro de captura encontrado."
+  },
+  "fpc_bannerTruncated": {
+    "message": "A página passou do limite seguro de altura do navegador (~$1 px). A parte de cima foi capturada direitinho, sem travar."
+  },
+  "fpc_errNoId": {
+    "message": "Nenhuma captura indicada. Clique no ícone da extensão em qualquer página para capturar."
+  },
+  "fpc_errLoadCapture": {
+    "message": "Não foi possível carregar a captura."
+  },
+  "fpc_errExpired": {
+    "message": "A captura expirou ou não foi encontrada."
+  },
+  "fpc_errNoActiveTab": {
+    "message": "Nenhuma aba ativa encontrada."
+  },
+  "fpc_errRestrictedFull": {
+    "message": "Páginas internas do navegador e lojas de extensões não podem ser roladas nem capturadas."
+  },
+  "fpc_errMetrics": {
+    "message": "Não foi possível medir as dimensões da página."
+  },
+  "fpc_errRestrictedRegion": {
+    "message": "O seletor de região não funciona em páginas internas do navegador nem em lojas de extensões."
+  },
+  "fpc_errUnknownMode": {
+    "message": "Modo de captura desconhecido: $1"
+  },
+  "fpc_errCaptureTab": {
+    "message": "Não foi possível capturar a aba visível"
+  },
+  "fpc_errCaptureFailed": {
+    "message": "A captura falhou."
+  },
+  "fpc_regionBanner": {
+    "message": "Arraste para selecionar a região · Esc para cancelar"
+  },
+  "fpc_popSubtitle": {
+    "message": "PNG, JPG e PDF · Editor de desfoque grátis"
+  },
+  "fpc_popPrivacy": {
+    "message": "Só activeTab · Zero <all_urls> · 100% local"
+  },
+  "fpc_popFullTitle": {
+    "message": "Capturar página inteira"
+  },
+  "fpc_popFullDesc": {
+    "message": "Rola sozinho, esconde cabeçalhos fixos e junta tudo"
+  },
+  "fpc_popVisibleTitle": {
+    "message": "Capturar área visível"
+  },
+  "fpc_popVisibleDesc": {
+    "message": "Print instantâneo da tela com 1 clique"
+  },
+  "fpc_popRegionTitle": {
+    "message": "Capturar região selecionada"
+  },
+  "fpc_popRegionDesc": {
+    "message": "Arraste uma caixa em qualquer parte da tela"
+  },
+  "fpc_popFooter": {
+    "message": "Sem rastreio · Sem paywall · Por SaudaLabs"
+  },
+  "fpc_popKofi": {
+    "message": "Apoie no Ko-fi ☕"
+  },
+  "fpc_popStatusFull": {
+    "message": "Rolando e juntando a página… mantenha esta aba aberta."
+  },
+  "fpc_popStatusVisible": {
+    "message": "Capturando a área visível…"
+  },
+  "fpc_popStatusRegion": {
+    "message": "Abrindo o seletor de região na página…"
+  }
+}

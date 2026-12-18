@@ -2,7 +2,8 @@
   "manifest_version": 2,
   "name": "Full Page Capture – PNG, JPG & PDF",
   "version": "1.0.0",
-  "description": "Capture full web pages, visible areas, or custom regions cleanly to PNG, JPG & PDF. Built-in privacy blur & annotations. 100% local, zero tracking.",
+  "description": "__MSG_fpc_extDescription__",
+  "default_locale": "en",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

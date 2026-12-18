@@ -2,6 +2,17 @@
   'use strict';
 
   const api = typeof browser !== 'undefined' ? browser : chrome;
+
+  // Looks up a translated string; falls back to the key so a gap shows up instead of a blank.
+  function t(key, ...values) {
+    return api.i18n.getMessage(key, values.map(String)) || key;
+  }
+
+  // Fills the static markup: data-i18n -> text.
+  function applyStaticTexts() {
+    document.documentElement.lang = api.i18n.getUILanguage();
+    for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  }
   const statusBox = document.getElementById('statusBox');
   const btnFull = document.getElementById('btnFull');
   const btnVisible = document.getElementById('btnVisible');
@@ -61,15 +72,15 @@
     try {
       const tab = await getActiveTab();
       if (!tab || !tab.id) {
-        throw new Error('No active tab found.');
+        throw new Error(t('fpc_errNoActiveTab'));
       }
 
       if (mode === 'full') {
-        setStatus('Scrolling & stitching page… please keep this tab open.');
+        setStatus(t('fpc_popStatusFull'));
       } else if (mode === 'visible') {
-        setStatus('Capturing visible viewport…');
+        setStatus(t('fpc_popStatusVisible'));
       } else if (mode === 'region') {
-        setStatus('Opening crosshair selector on page…');
+        setStatus(t('fpc_popStatusRegion'));
       }
 
       const resp = await sendRuntimeMessage({
@@ -79,7 +90,7 @@
       });
 
       if (!resp || !resp.ok) {
-        throw new Error((resp && resp.error) || 'Capture failed.');
+        throw new Error((resp && resp.error) || t('fpc_errCaptureFailed'));
       }
 
       window.close();
@@ -88,6 +99,8 @@
       setStatus(err && err.message ? err.message : String(err), true);
     }
   }
+
+  applyStaticTexts();
 
   btnFull.addEventListener('click', () => triggerCapture('full'));
   btnVisible.addEventListener('click', () => triggerCapture('visible'));

@@ -4,6 +4,11 @@
   const api = typeof browser !== 'undefined' ? browser : chrome;
   const actionApi = api.browserAction || api.action;
 
+  // Looks up a translated string; falls back to the key so a gap shows up instead of a blank.
+  function t(key, ...values) {
+    return api.i18n.getMessage(key, values.map(String)) || key;
+  }
+
   const MAX_CANVAS_SIDE_PX = 32000;
   const MAX_CANVAS_AREA_PX = 100000000;
   const STORAGE_PAYLOAD_MAX_BYTES = 4 * 1024 * 1024;
@@ -160,7 +165,7 @@
         throw err;
       }
     }
-    throw new Error('Could not capture visible tab');
+    throw new Error(t('fpc_errCaptureTab'));
   }
 
   // Tallest canvas (in device pixels) we are willing to build for a page this wide.
@@ -225,7 +230,7 @@
   async function resolveTargetTab(tabId) {
     if (tabId) return await callTabsGet(tabId);
     const tabs = await callTabsQuery({ active: true, currentWindow: true });
-    if (!tabs || !tabs[0]) throw new Error('No active browser tab found.');
+    if (!tabs || !tabs[0]) throw new Error(t('fpc_errNoActiveTab'));
     return tabs[0];
   }
 
@@ -246,13 +251,13 @@
 
   async function captureFullPage(tab) {
     if (isRestrictedUrl(tab.url)) {
-      throw new Error('Browser internal pages and extension stores cannot be scrolled/captured.');
+      throw new Error(t('fpc_errRestrictedFull'));
     }
 
     await ensureHelperInjected(tab.id);
     const metricsRes = await callTabsSendMessage(tab.id, { type: 'SAUDALABS_FPC_GET_METRICS' });
     if (!metricsRes || !metricsRes.ok || !metricsRes.metrics) {
-      throw new Error('Could not inspect page dimensions.');
+      throw new Error(t('fpc_errMetrics'));
     }
 
     const m = metricsRes.metrics;
@@ -341,7 +346,7 @@
 
   async function startRegionCapture(tab) {
     if (isRestrictedUrl(tab.url)) {
-      throw new Error('Cannot inject region selector on browser internal pages or stores.');
+      throw new Error(t('fpc_errRestrictedRegion'));
     }
     await ensureHelperInjected(tab.id);
     await callTabsSendMessage(tab.id, { type: 'SAUDALABS_FPC_START_REGION' });
@@ -376,7 +381,7 @@
         if (msg.mode === 'visible') return await captureVisibleArea(tab);
         if (msg.mode === 'region') return await startRegionCapture(tab);
         if (msg.mode === 'full') return await captureFullPage(tab);
-        throw new Error(`Unknown capture mode: ${msg.mode}`);
+        throw new Error(t('fpc_errUnknownMode', msg.mode));
       })()
         .then((res) => sendResponse(res))
         .catch((err) => sendResponse({ ok: false, error: err && err.message ? err.message : String(err) }));
@@ -393,7 +398,7 @@
     if (msg.type === 'SAUDALABS_FPC_GET_CAPTURE') {
       const payload = pendingCaptures.get(msg.id);
       if (!payload) {
-        sendResponse({ ok: false, error: 'Capture expired or not found.' });
+        sendResponse({ ok: false, error: t('fpc_errExpired') });
         return false;
       }
       // Frames travel one by one (GET_FRAME): a whole capture can exceed the 64 MiB message limit.
@@ -406,7 +411,7 @@
       const payload = pendingCaptures.get(msg.id);
       const frame = payload && payload.frames[msg.index];
       if (!frame) {
-        sendResponse({ ok: false, error: 'Capture expired or not found.' });
+        sendResponse({ ok: false, error: t('fpc_errExpired') });
         return false;
       }
       sendResponse({ ok: true, dataUrl: frame.dataUrl });

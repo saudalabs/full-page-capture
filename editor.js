@@ -2,6 +2,19 @@
   'use strict';
 
   const api = typeof browser !== 'undefined' ? browser : chrome;
+
+  // Looks up a translated string; falls back to the key so a gap shows up instead of a blank.
+  function t(key, ...values) {
+    return api.i18n.getMessage(key, values.map(String)) || key;
+  }
+
+  // Fills the static markup: data-i18n -> text, data-i18n-title -> tooltip.
+  function applyStaticTexts() {
+    document.documentElement.lang = api.i18n.getUILanguage();
+    for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+    for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
+  }
+
   const pdfLib = globalThis.SAUDALABS_PDF_EXPORT;
 
   const canvas = document.getElementById('editorCanvas');
@@ -76,7 +89,7 @@
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Failed to decode captured image frame.'));
+      img.onerror = () => reject(new Error(t('fpc_errDecodeFrame')));
       img.src = dataUrl;
     });
   }
@@ -116,12 +129,12 @@
     canvas.classList.toggle('mode-pan', tool === 'pan');
 
     const hints = {
-      blur: 'Drag any rectangle on the image to pixelate sensitive info (passwords, emails, prices). 100% local & free.',
-      highlight: 'Drag a translucent yellow highlight over key text or numbers.',
-      callout: 'Drag a crisp red callout border to draw attention to bugs or UI details.',
-      pan: 'View mode active — switch to Blur, Highlight, or Red Box to annotate.',
+      blur: 'fpc_hintBlur',
+      highlight: 'fpc_hintHighlight',
+      callout: 'fpc_hintCallout',
+      pan: 'fpc_hintPan',
     };
-    toolHint.textContent = hints[tool] || hints.blur;
+    toolHint.textContent = t(hints[tool] || hints.blur);
   }
 
   function updateUndoButton() {
@@ -145,7 +158,7 @@
     undoBytes -= entry.imageData.data.length;
     ctx.putImageData(entry.imageData, entry.rx, entry.ry);
     updateUndoButton();
-    showToast('Undid last edit');
+    showToast(t('fpc_toastUndo'));
   }
 
   function applyPixelate(rx, ry, rw, rh) {
@@ -305,14 +318,14 @@
     fitWidth = !fitWidth;
     canvas.classList.toggle('fit-width', fitWidth);
     btnZoom.classList.toggle('active', fitWidth);
-    btnZoom.textContent = fitWidth ? 'Fit Width' : '100% Zoom';
+    btnZoom.textContent = t(fitWidth ? 'fpc_zoomFit' : 'fpc_zoom100');
   });
 
   btnPng.addEventListener('click', () => {
     canvas.toBlob((blob) => {
       if (!blob) return;
       downloadBlob(blob, `${sanitizeFilename(captureTitle)}.png`);
-      showToast('PNG downloaded');
+      showToast(t('fpc_toastPng'));
     }, 'image/png');
   });
 
@@ -327,30 +340,31 @@
     tmp.toBlob((blob) => {
       if (!blob) return;
       downloadBlob(blob, `${sanitizeFilename(captureTitle)}.jpg`);
-      showToast('JPG downloaded (92% quality)');
+      showToast(t('fpc_toastJpg'));
     }, 'image/jpeg', 0.92);
   });
 
   btnPdf.addEventListener('click', () => {
     try {
+      if (!canvas.width || !canvas.height) throw new Error(t('fpc_errEmptyCanvas'));
       const mode = pdfModeSel.value === 'single' ? 'single' : 'a4';
       const { bytes, pageCount } = pdfLib.buildPdfFromCanvas(canvas, { mode, quality: 0.92 });
       const blob = new Blob([bytes], { type: 'application/pdf' });
       downloadBlob(blob, `${sanitizeFilename(captureTitle)}.pdf`);
-      showToast(`PDF downloaded (${pageCount} ${pageCount === 1 ? 'page' : 'pages'})`);
+      showToast(pageCount === 1 ? t('fpc_toastPdfOne') : t('fpc_toastPdfMany', pageCount));
     } catch (err) {
-      showBanner(`PDF export failed: ${err && err.message ? err.message : err}`);
+      showBanner(t('fpc_pdfFailed', err && err.message ? err.message : err));
     }
   });
 
   btnCopy.addEventListener('click', async () => {
     try {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('Could not encode PNG.');
+      if (!blob) throw new Error(t('fpc_errEncodePng'));
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast('Image copied to clipboard!');
+      showToast(t('fpc_toastCopied'));
     } catch (err) {
-      showToast('Clipboard blocked — use Download PNG');
+      showToast(t('fpc_toastClipboardBlocked'));
     }
   });
 
@@ -370,7 +384,7 @@
 
     const frames = payload.frames || [];
     if (frames.length === 0) {
-      throw new Error('No screenshot frames found.');
+      throw new Error(t('fpc_errNoFrames'));
     }
 
     const images = await Promise.all(frames.map((f) => loadImage(f.dataUrl)));
@@ -419,9 +433,7 @@
       }
 
       if (meta.truncated) {
-        showBanner(
-          `Page exceeded safe browser canvas height limit (~${maxH.toLocaleString()} px). Top portion was captured cleanly without crashing.`
-        );
+        showBanner(t('fpc_bannerTruncated', maxH.toLocaleString()));
       }
     }
 
@@ -435,7 +447,7 @@
       if (frames[i].dataUrl) continue;
       const res = await sendRuntimeMessage({ type: 'SAUDALABS_FPC_GET_FRAME', id, index: i });
       if (!res || !res.ok || !res.dataUrl) {
-        throw new Error((res && res.error) || 'Could not load capture.');
+        throw new Error((res && res.error) || t('fpc_errLoadCapture'));
       }
       frames[i].dataUrl = res.dataUrl;
     }
@@ -445,8 +457,8 @@
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     if (!id) {
-      showBanner('No capture ID specified. Click the extension icon on any webpage to capture.');
-      dimsBadge.textContent = 'Ready';
+      showBanner(t('fpc_errNoId'));
+      dimsBadge.textContent = t('fpc_edReady');
       return;
     }
 
@@ -465,12 +477,13 @@
           return;
         }
       }
-      throw new Error((resp && resp.error) || 'Could not load capture.');
+      throw new Error((resp && resp.error) || t('fpc_errLoadCapture'));
     } catch (err) {
       showBanner(err && err.message ? err.message : String(err));
-      dimsBadge.textContent = 'Error';
+      dimsBadge.textContent = t('fpc_edError');
     }
   }
 
+  applyStaticTexts();
   init();
 })();

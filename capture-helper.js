@@ -7,6 +7,11 @@
   window.__SAUDALABS_FPC_HELPER__ = true;
 
   const api = typeof browser !== 'undefined' ? browser : chrome;
+
+  // Looks up a translated string; falls back to the key so a gap shows up instead of a blank.
+  function t(key, ...values) {
+    return api.i18n.getMessage(key, values.map(String)) || key;
+  }
   const STYLE_ID = 'saudalabs-fpc-capture-style';
   const OVERLAY_ID = 'saudalabs-fpc-region-overlay';
   const HIDE_ATTR = 'data-saudalabs-fpc-hidden';
@@ -153,7 +158,7 @@
     });
 
     const banner = document.createElement('div');
-    banner.textContent = 'Drag to select capture region · Press Esc to cancel';
+    banner.textContent = t('fpc_regionBanner');
     Object.assign(banner.style, {
       position: 'fixed',
       top: '16px',
