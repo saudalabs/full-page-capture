@@ -90,10 +90,10 @@
     "message": "Modo de visualização ativo — escolha Desfocar, Destacar ou Caixa vermelha para anotar."
   },
   "fpc_kofiText": {
-    "message": "100% gratuito e de código aberto, da SaudaLabs — se isto poupou seu tempo, pague um café ou peça um recurso no Ko-fi ☕"
+    "message": "100% gratuito e de código aberto, da SaudaLabs — se isto poupou seu tempo, apoie ou peça recurso novo, ajuste ou app novo no Ko-fi ☕"
   },
   "fpc_kofiLink": {
-    "message": "Apoie no Ko-fi ↗"
+    "message": "Apoie ou peça recurso novo, ajuste ou app novo ↗"
   },
   "fpc_toastUndo": {
     "message": "Última edição desfeita"
@@ -179,6 +179,12 @@
   "fpc_popFullDesc": {
     "message": "Rola sozinho, esconde cabeçalhos fixos e junta tudo"
   },
+  "fpc_popLoadedTitle": {
+    "message": "Capturar carregado até agora"
+  },
+  "fpc_popLoadedDesc": {
+    "message": "Trava na altura já carregada — ideal para sites com rolagem infinita (X/Twitter)"
+  },
   "fpc_popVisibleTitle": {
     "message": "Capturar área visível"
   },
@@ -195,10 +201,13 @@
     "message": "Sem rastreio · Sem paywall · Por SaudaLabs"
   },
   "fpc_popKofi": {
-    "message": "Apoie no Ko-fi ☕"
+    "message": "Apoie ou peça recurso novo, ajuste ou app novo no Ko-fi ☕"
   },
   "fpc_popStatusFull": {
-    "message": "Rolando e juntando a página… mantenha esta aba aberta."
+    "message": "Rolando e juntando a página… mantenha esta aba aberta (Esc para parar)."
+  },
+  "fpc_popStatusLoaded": {
+    "message": "Capturando o que já carregou… mantenha esta aba aberta (Esc para parar)."
   },
   "fpc_popStatusVisible": {
     "message": "Capturando a área visível…"

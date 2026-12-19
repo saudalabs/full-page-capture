@@ -17,9 +17,10 @@
   }
   const statusBox = document.getElementById('statusBox');
   const btnFull = document.getElementById('btnFull');
+  const btnLoaded = document.getElementById('btnLoaded');
   const btnVisible = document.getElementById('btnVisible');
   const btnRegion = document.getElementById('btnRegion');
-  const buttons = [btnFull, btnVisible, btnRegion];
+  const buttons = [btnFull, btnLoaded, btnVisible, btnRegion];
 
   // Shows a message in the status box (blue for progress, red for trouble); empty text hides it.
   function setStatus(text, isError = false) {
@@ -84,6 +85,8 @@
 
       if (mode === 'full') {
         setStatus(t('fpc_popStatusFull'));
+      } else if (mode === 'loaded') {
+        setStatus(t('fpc_popStatusLoaded'));
       } else if (mode === 'visible') {
         setStatus(t('fpc_popStatusVisible'));
       } else if (mode === 'region') {
@@ -113,7 +116,7 @@
   if (api.commands && api.commands.getAll) {
     api.commands.getAll((list) => {
       for (const { name, shortcut } of list || []) {
-        const btn = { 'capture-full': btnFull, 'capture-visible': btnVisible, 'capture-region': btnRegion }[name];
+        const btn = { 'capture-full': btnFull, 'capture-loaded': btnLoaded, 'capture-visible': btnVisible, 'capture-region': btnRegion }[name];
         if (!btn || !shortcut) continue;
         const key = document.createElement('span');
         key.className = 'key';
@@ -124,6 +127,7 @@
   }
 
   btnFull.addEventListener('click', () => triggerCapture('full'));
+  btnLoaded.addEventListener('click', () => triggerCapture('loaded'));
   btnVisible.addEventListener('click', () => triggerCapture('visible'));
   btnRegion.addEventListener('click', () => triggerCapture('region'));
 

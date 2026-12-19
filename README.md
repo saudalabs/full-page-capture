@@ -15,7 +15,7 @@ Capture full-page scrolling screenshots, visible areas, or custom page regions a
 ## Why Full Page Capture?
 
 - **True full-page scrolling stitch**: captures long articles, receipts, dashboards, and AI chats without manual stitching.
-- **3 capture modes**: Full Page, Visible Area, or Custom Drag Selection.
+- **4 capture modes**: Full Page, Loaded So Far (locks current height for infinite-scroll sites like X/Twitter), Visible Area, or Custom Drag Selection.
 - **Free built-in offline editor**: Blur/Pixelate sensitive info, Highlight, Arrow, Rectangle, Text callout, Crop, and Undo — no "Pro" paywall.
 - **Pure-JS offline PDF export**: generates crisp single-page or multi-page A4/Letter PDFs locally with zero external libraries or cloud uploads.
 - **Right-click or keyboard**: right-click any page and pick 📸, or press `Alt+Shift+1` (full page), `Alt+Shift+2` (visible area) or `Alt+Shift+3` (region).
@@ -36,4 +36,4 @@ Capture full-page scrolling screenshots, visible areas, or custom page regions a
 - [Full Page Capture – PNG, JPG & PDF](https://addons.mozilla.org/en-US/firefox/addon/full-page-capture-png-jpg-pdf/)
 
 Built by **SaudaLabs** — 100% free, local, zero-tracking tools that let you own your data.
-Want a new feature or a brand-new free extension? [Support or request on Ko-fi](https://ko-fi.com/saudalabs) · [Free DMCA-safe music (WAV + MIDI) on Gumroad](https://saudalabs.gumroad.com)
+Want a new feature, tweak, or new app? [Support or request on Ko-fi](https://ko-fi.com/saudalabs) · [Free DMCA-safe music (WAV + MIDI) on Gumroad](https://saudalabs.gumroad.com)

@@ -90,10 +90,10 @@
     "message": "View mode active — switch to Blur, Highlight, or Red Box to annotate."
   },
   "fpc_kofiText": {
-    "message": "100% free & open source by SaudaLabs — if this saved you time, buy a coffee or request a feature on Ko-fi ☕"
+    "message": "100% free & open source by SaudaLabs — if this saved you time, buy a coffee or request a new feature, tweak, or new app on Ko-fi ☕"
   },
   "fpc_kofiLink": {
-    "message": "Support on Ko-fi ↗"
+    "message": "Support or request a new feature, tweak, or new app ↗"
   },
   "fpc_toastUndo": {
     "message": "Undid last edit"
@@ -179,6 +179,12 @@
   "fpc_popFullDesc": {
     "message": "Auto-scroll, hide sticky headers & stitch"
   },
+  "fpc_popLoadedTitle": {
+    "message": "Capture loaded so far"
+  },
+  "fpc_popLoadedDesc": {
+    "message": "Locks current height — ideal for infinite-scroll sites (X/Twitter)"
+  },
   "fpc_popVisibleTitle": {
     "message": "Capture Visible Area"
   },
@@ -195,10 +201,13 @@
     "message": "Zero tracking · No paywall · By SaudaLabs"
   },
   "fpc_popKofi": {
-    "message": "Support on Ko-fi ☕"
+    "message": "Support or request a new feature, tweak, or new app on Ko-fi ☕"
   },
   "fpc_popStatusFull": {
-    "message": "Scrolling & stitching page… please keep this tab open."
+    "message": "Scrolling & stitching page… please keep this tab open (Esc to stop)."
+  },
+  "fpc_popStatusLoaded": {
+    "message": "Capturing height loaded so far… please keep this tab open (Esc to stop)."
   },
   "fpc_popStatusVisible": {
     "message": "Capturing visible viewport…"
