@@ -171,7 +171,7 @@
     "message": "PNG, JPG e PDF · Editor de desfoque grátis"
   },
   "fpc_popPrivacy": {
-    "message": "Só activeTab · Zero <all_urls> · 100% local"
+    "message": "Só acessa a aba que você captura · 100% local"
   },
   "fpc_popFullTitle": {
     "message": "Capturar página inteira"
@@ -205,5 +205,14 @@
   },
   "fpc_popStatusRegion": {
     "message": "Abrindo o seletor de região na página…"
+  },
+  "fpc_menuTitle": {
+    "message": "📸 Tirar print desta página"
+  },
+  "fpc_popTip": {
+    "message": "Mais rápido: clique com o botão direito na página e escolha 📸, ou use os atalhos acima."
+  },
+  "fpc_errBusy": {
+    "message": "Já existe uma captura em andamento. Espere um instante."
   }
 }

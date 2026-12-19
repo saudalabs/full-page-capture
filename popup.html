@@ -154,7 +154,9 @@
   .footer a:hover {
     text-decoration: underline;
   }
-</style>
+    .key { float: right; padding: 1px 6px; border: 1px solid currentColor; border-radius: 5px; font-size: 10px; font-weight: 600; opacity: 0.75; }
+    .tip { display: block; width: 100%; margin-bottom: 6px; font-weight: 600; }
+  </style>
 </head>
 <body>
   <!-- Three capture modes, one status line. Texts are filled in by popup.js -->
@@ -199,6 +201,7 @@
   </div>
 
   <div class="footer">
+    <span class="tip" data-i18n="fpc_popTip"></span>
     <span data-i18n="fpc_popFooter">Zero tracking · No paywall · By SaudaLabs</span>
     <a href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener noreferrer" data-i18n="fpc_popKofi">Support on Ko-fi ☕</a>
   </div>

@@ -109,6 +109,20 @@
 
   applyStaticTexts();
 
+  // Prints each keyboard shortcut on its button, so nobody needs a manual to learn it.
+  if (api.commands && api.commands.getAll) {
+    api.commands.getAll((list) => {
+      for (const { name, shortcut } of list || []) {
+        const btn = { 'capture-full': btnFull, 'capture-visible': btnVisible, 'capture-region': btnRegion }[name];
+        if (!btn || !shortcut) continue;
+        const key = document.createElement('span');
+        key.className = 'key';
+        key.textContent = shortcut;
+        btn.querySelector('.btn-title').append(key);
+      }
+    });
+  }
+
   btnFull.addEventListener('click', () => triggerCapture('full'));
   btnVisible.addEventListener('click', () => triggerCapture('visible'));
   btnRegion.addEventListener('click', () => triggerCapture('region'));

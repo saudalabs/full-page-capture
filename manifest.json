@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Full Page Capture – PNG, JPG & PDF",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "__MSG_fpc_extDescription__",
   "default_locale": "en",
   "icons": {
@@ -12,7 +12,8 @@
     "128": "icons/icon-128.png"
   },
   "permissions": [
-    "activeTab"
+    "activeTab",
+    "contextMenus"
   ],
   "background": {
     "scripts": [
@@ -38,6 +39,26 @@
           "none"
         ]
       }
+    }
+  },
+  "commands": {
+    "capture-full": {
+      "suggested_key": {
+        "default": "Alt+Shift+1"
+      },
+      "description": "__MSG_fpc_popFullTitle__"
+    },
+    "capture-visible": {
+      "suggested_key": {
+        "default": "Alt+Shift+2"
+      },
+      "description": "__MSG_fpc_popVisibleTitle__"
+    },
+    "capture-region": {
+      "suggested_key": {
+        "default": "Alt+Shift+3"
+      },
+      "description": "__MSG_fpc_popRegionTitle__"
     }
   }
 }

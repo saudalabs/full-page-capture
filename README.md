@@ -1,7 +1,7 @@
 # Full Page Capture – PNG, JPG & PDF
 
 ![Privacy: 100% Local](https://img.shields.io/badge/privacy-100%25%20local-2ea44f)
-![Permissions: activeTab Only](https://img.shields.io/badge/permissions-activeTab%20only-2ea44f)
+![Page access: activeTab only](https://img.shields.io/badge/page%20access-activeTab%20only-2ea44f)
 ![Data Collection: None](https://img.shields.io/badge/data%20collection-none-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -18,7 +18,8 @@ Capture full-page scrolling screenshots, visible areas, or custom page regions a
 - **3 capture modes**: Full Page, Visible Area, or Custom Drag Selection.
 - **Free built-in offline editor**: Blur/Pixelate sensitive info, Highlight, Arrow, Rectangle, Text callout, Crop, and Undo — no "Pro" paywall.
 - **Pure-JS offline PDF export**: generates crisp single-page or multi-page A4/Letter PDFs locally with zero external libraries or cloud uploads.
-- **Minimal privacy-first permissions**: uses `activeTab` only — zero `<all_urls>`, zero native messaging binaries, zero background tracking, zero watermarks.
+- **Right-click or keyboard**: right-click any page and pick 📸, or press `Alt+Shift+1` (full page), `Alt+Shift+2` (visible area) or `Alt+Shift+3` (region).
+- **Minimal privacy-first permissions**: the only page access is `activeTab`, at your click (`contextMenus` just draws the right-click menu) — zero `<all_urls>`, zero native messaging binaries, zero background tracking, zero watermarks.
 
 ## Load Locally in Firefox
 

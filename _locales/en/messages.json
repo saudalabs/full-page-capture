@@ -171,7 +171,7 @@
     "message": "PNG, JPG & PDF · Free Blur Editor"
   },
   "fpc_popPrivacy": {
-    "message": "activeTab only · Zero <all_urls> · 100% local"
+    "message": "Only touches the tab you capture · 100% local"
   },
   "fpc_popFullTitle": {
     "message": "Capture Entire Page"
@@ -205,5 +205,14 @@
   },
   "fpc_popStatusRegion": {
     "message": "Opening crosshair selector on page…"
+  },
+  "fpc_menuTitle": {
+    "message": "📸 Screenshot this page"
+  },
+  "fpc_popTip": {
+    "message": "Faster: right-click any page and pick 📸, or use the shortcuts above."
+  },
+  "fpc_errBusy": {
+    "message": "A capture is already running. Give it a moment."
   }
 }
