@@ -155,6 +155,8 @@
     text-decoration: underline;
   }
     .key { float: right; padding: 1px 6px; border: 1px solid currentColor; border-radius: 5px; font-size: 10px; font-weight: 600; opacity: 0.75; }
+    .delay-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 11.5px; color: var(--muted); cursor: pointer; }
+    .btn:focus-visible, .delay-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .tip { display: block; width: 100%; margin-bottom: 6px; font-weight: 600; }
   </style>
 </head>
@@ -173,6 +175,8 @@
   </div>
 
   <div class="status-box" id="statusBox"></div>
+
+  <label class="delay-row"><input type="checkbox" id="delayChk"> <span data-i18n="fpc_popDelay">Wait 3 s before capturing</span></label>
 
   <div class="actions">
     <button type="button" class="btn btn-primary" id="btnFull">
@@ -212,8 +216,11 @@
     <span class="tip" data-i18n="fpc_popTip"></span>
     <span data-i18n="fpc_popFooter">Zero tracking · No paywall · By SaudaLabs</span>
     <a href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener noreferrer" data-i18n="fpc_popKofi">Support on Ko-fi ☕</a>
+    <a href="https://ko-fi.com/saudalabs" target="_blank" rel="noopener noreferrer" data-i18n="fpc_popKit">5-in-1 kit ↗</a>
   </div>
 
+  <script src="textos.js"></script>
+  <script src="idioma.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

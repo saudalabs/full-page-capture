@@ -7,12 +7,12 @@
 
   // Looks up a translated string; falls back to the key so a gap shows up instead of a blank.
   function t(key, ...values) {
-    return api.i18n.getMessage(key, values.map(String)) || key;
+    return globalThis.SAUDALABS_I18N.getMessage(key, values.map(String)) || key;
   }
 
   // Fills the static markup: data-i18n -> text.
   function applyStaticTexts() {
-    document.documentElement.lang = api.i18n.getUILanguage();
+    document.documentElement.lang = globalThis.SAUDALABS_I18N.getUILanguage();
     for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   }
   const statusBox = document.getElementById('statusBox');
@@ -21,6 +21,12 @@
   const btnVisible = document.getElementById('btnVisible');
   const btnRegion = document.getElementById('btnRegion');
   const buttons = [btnFull, btnLoaded, btnVisible, btnRegion];
+  const delayChk = document.getElementById('delayChk');
+  // The countdown choice is remembered between openings (popup storage only, nothing leaves the browser).
+  try { delayChk.checked = localStorage.getItem('fpc_delay') === '1'; } catch (_) {}
+  delayChk.addEventListener('change', () => {
+    try { localStorage.setItem('fpc_delay', delayChk.checked ? '1' : '0'); } catch (_) {}
+  });
 
   // Shows a message in the status box (blue for progress, red for trouble); empty text hides it.
   function setStatus(text, isError = false) {
@@ -97,6 +103,7 @@
         type: 'SAUDALABS_FPC_CAPTURE',
         mode,
         tabId: tab.id,
+        delayMs: delayChk.checked && mode !== 'region' ? 3000 : 0,
       });
 
       if (!resp || !resp.ok) {
@@ -110,21 +117,26 @@
     }
   }
 
-  applyStaticTexts();
-
   // Prints each keyboard shortcut on its button, so nobody needs a manual to learn it.
-  if (api.commands && api.commands.getAll) {
+  function showShortcuts() {
+    if (!api.commands || !api.commands.getAll) return;
     api.commands.getAll((list) => {
       for (const { name, shortcut } of list || []) {
         const btn = { 'capture-full': btnFull, 'capture-loaded': btnLoaded, 'capture-visible': btnVisible, 'capture-region': btnRegion }[name];
         if (!btn || !shortcut) continue;
         const key = document.createElement('span');
         key.className = 'key';
+        btn.querySelector('.key')?.remove();
         key.textContent = shortcut;
         btn.querySelector('.btn-title').append(key);
       }
     });
   }
+
+  const showTexts = () => { applyStaticTexts(); showShortcuts(); };
+  showTexts();
+  globalThis.SAUDALABS_I18N.onChange(showTexts);
+  document.querySelector('.footer').append(globalThis.SAUDALABS_I18N.picker());
 
   btnFull.addEventListener('click', () => triggerCapture('full'));
   btnLoaded.addEventListener('click', () => triggerCapture('loaded'));

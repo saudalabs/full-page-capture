@@ -1,6 +1,6 @@
 {
   "fpc_extDescription": {
-    "message": "Capture full pages, visible areas or regions as PNG, JPG & PDF. Privacy blur and annotations built in. 100% local, zero tracking."
+    "message": "Full-page screenshots as PNG, JPG & PDF, with blur, arrows, text and crop. 100% local, zero tracking."
   },
   "fpc_edTitle": {
     "message": "Capture Editor – Full Page Capture by SaudaLabs"
@@ -132,7 +132,7 @@
     "message": "No screenshot frames found."
   },
   "fpc_bannerTruncated": {
-    "message": "Page exceeded safe browser canvas height limit (~$1 px). Top portion was captured cleanly without crashing."
+    "message": "The page is longer than the capture limit (4 images of ~$1 px), so it ends here."
   },
   "fpc_errNoId": {
     "message": "No capture ID specified. Click the extension icon on any webpage to capture."
@@ -174,28 +174,28 @@
     "message": "Only touches the tab you capture · 100% local"
   },
   "fpc_popFullTitle": {
-    "message": "Capture Entire Page"
+    "message": "Entire page"
   },
   "fpc_popFullDesc": {
-    "message": "Auto-scroll, hide sticky headers & stitch"
+    "message": "Scrolls to the end and waits for more to load. On endless feeds, press Esc when you have enough: what was captured is kept."
   },
   "fpc_popLoadedTitle": {
-    "message": "Capture loaded so far"
+    "message": "Only what is loaded"
   },
   "fpc_popLoadedDesc": {
-    "message": "Locks current height — ideal for infinite-scroll sites (X/Twitter)"
+    "message": "Does not fetch new posts. Scroll as far as you want, then use this."
   },
   "fpc_popVisibleTitle": {
-    "message": "Capture Visible Area"
+    "message": "Just the screen"
   },
   "fpc_popVisibleDesc": {
-    "message": "Instant 1-click viewport screenshot"
+    "message": "Exactly what you see right now"
   },
   "fpc_popRegionTitle": {
-    "message": "Capture Selected Region"
+    "message": "Part of the screen"
   },
   "fpc_popRegionDesc": {
-    "message": "Drag crosshair box on any part of screen"
+    "message": "Drag to choose the area"
   },
   "fpc_popFooter": {
     "message": "Zero tracking · No paywall · By SaudaLabs"
@@ -204,7 +204,7 @@
     "message": "Support or request a new feature, tweak, or new app on Ko-fi ☕"
   },
   "fpc_popStatusFull": {
-    "message": "Scrolling & stitching page… please keep this tab open (Esc to stop)."
+    "message": "Scrolling to the end… stay on this tab. Esc stops and keeps what was captured."
   },
   "fpc_popStatusLoaded": {
     "message": "Capturing height loaded so far… please keep this tab open (Esc to stop)."
@@ -223,5 +223,59 @@
   },
   "fpc_errBusy": {
     "message": "A capture is already running. Give it a moment."
+  },
+  "fpc_errTabSwitched": {
+    "message": "You switched tabs during the capture, so nothing was saved. Keep the page in front until it finishes."
+  },
+  "fpc_errPageTimeout": {
+    "message": "The page stopped answering. Reload it and try again."
+  },
+  "fpc_bannerSwitched": {
+    "message": "Capture stopped because you left the tab. Only the part captured before that is shown."
+  },
+  "fpc_bannerNoScroll": {
+    "message": "This page seems to scroll in a panel that could not be detected, so only the visible part was captured."
+  },
+  "fpc_toolArrow": {
+    "message": "Arrow"
+  },
+  "fpc_toolArrowTip": {
+    "message": "Drag to draw a red arrow"
+  },
+  "fpc_hintArrow": {
+    "message": "Drag from the tail to the tip of the arrow. Ctrl+Z undoes."
+  },
+  "fpc_toolText": {
+    "message": "Text"
+  },
+  "fpc_toolTextTip": {
+    "message": "Click to add text"
+  },
+  "fpc_hintText": {
+    "message": "Click where the text should start, then type it. Ctrl+Z undoes."
+  },
+  "fpc_toolCrop": {
+    "message": "Crop"
+  },
+  "fpc_toolCropTip": {
+    "message": "Drag to keep only that part of the image"
+  },
+  "fpc_hintCrop": {
+    "message": "Drag the area you want to keep. Ctrl+Z restores the full image."
+  },
+  "fpc_textPrompt": {
+    "message": "Text to add to the image:"
+  },
+  "fpc_toastCrop": {
+    "message": "Image cropped"
+  },
+  "fpc_canvasLabel": {
+    "message": "Capture preview"
+  },
+  "fpc_popDelay": {
+    "message": "Wait 3 s before capturing"
+  },
+  "fpc_popKit": {
+    "message": "Want all 5 extensions in one? SaudaLabs kit ↗"
   }
 }

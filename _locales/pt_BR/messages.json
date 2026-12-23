@@ -1,6 +1,6 @@
 {
   "fpc_extDescription": {
-    "message": "Capture páginas inteiras, áreas visíveis ou regiões em PNG, JPG e PDF. Desfoque e anotações embutidos. 100% local, sem rastreio."
+    "message": "Capturas de página inteira em PNG, JPG e PDF, com desfoque, setas, texto e recorte. 100% local, sem rastreamento."
   },
   "fpc_edTitle": {
     "message": "Editor de captura – Full Page Capture da SaudaLabs"
@@ -132,7 +132,7 @@
     "message": "Nenhum quadro de captura encontrado."
   },
   "fpc_bannerTruncated": {
-    "message": "A página passou do limite seguro de altura do navegador (~$1 px). A parte de cima foi capturada direitinho, sem travar."
+    "message": "A página é maior que o limite da captura (4 imagens de ~$1 px), então ela termina aqui."
   },
   "fpc_errNoId": {
     "message": "Nenhuma captura indicada. Clique no ícone da extensão em qualquer página para capturar."
@@ -174,28 +174,28 @@
     "message": "Só acessa a aba que você captura · 100% local"
   },
   "fpc_popFullTitle": {
-    "message": "Capturar página inteira"
+    "message": "Página inteira"
   },
   "fpc_popFullDesc": {
-    "message": "Rola sozinho, esconde cabeçalhos fixos e junta tudo"
+    "message": "Rola até o fim e espera carregar mais. Em feeds sem fim, aperte Esc quando bastar: o que já pegou fica salvo."
   },
   "fpc_popLoadedTitle": {
-    "message": "Capturar carregado até agora"
+    "message": "Só até onde já carregou"
   },
   "fpc_popLoadedDesc": {
-    "message": "Trava na altura já carregada — ideal para sites com rolagem infinita (X/Twitter)"
+    "message": "Não busca posts novos. Role até onde quiser e use este."
   },
   "fpc_popVisibleTitle": {
-    "message": "Capturar área visível"
+    "message": "Só a tela"
   },
   "fpc_popVisibleDesc": {
-    "message": "Print instantâneo da tela com 1 clique"
+    "message": "Exatamente o que você está vendo agora"
   },
   "fpc_popRegionTitle": {
-    "message": "Capturar região selecionada"
+    "message": "Um pedaço da tela"
   },
   "fpc_popRegionDesc": {
-    "message": "Arraste uma caixa em qualquer parte da tela"
+    "message": "Arraste para escolher a área"
   },
   "fpc_popFooter": {
     "message": "Sem rastreio · Sem paywall · Por SaudaLabs"
@@ -204,7 +204,7 @@
     "message": "Apoie ou peça recurso novo, ajuste ou app novo no Ko-fi ☕"
   },
   "fpc_popStatusFull": {
-    "message": "Rolando e juntando a página… mantenha esta aba aberta (Esc para parar)."
+    "message": "Rolando até o fim… fique nesta aba. Esc para e guarda o que já pegou."
   },
   "fpc_popStatusLoaded": {
     "message": "Capturando o que já carregou… mantenha esta aba aberta (Esc para parar)."
@@ -223,5 +223,59 @@
   },
   "fpc_errBusy": {
     "message": "Já existe uma captura em andamento. Espere um instante."
+  },
+  "fpc_errTabSwitched": {
+    "message": "Você trocou de aba durante a captura, então nada foi salvo. Mantenha a página à frente até terminar."
+  },
+  "fpc_errPageTimeout": {
+    "message": "A página parou de responder. Recarregue e tente de novo."
+  },
+  "fpc_bannerSwitched": {
+    "message": "A captura parou porque você saiu da aba. Só a parte capturada até ali aparece."
+  },
+  "fpc_bannerNoScroll": {
+    "message": "Esta página parece rolar dentro de um painel que não foi detectado, então só a parte visível foi capturada."
+  },
+  "fpc_toolArrow": {
+    "message": "Seta"
+  },
+  "fpc_toolArrowTip": {
+    "message": "Arraste para desenhar uma seta vermelha"
+  },
+  "fpc_hintArrow": {
+    "message": "Arraste da base até a ponta da seta. Ctrl+Z desfaz."
+  },
+  "fpc_toolText": {
+    "message": "Texto"
+  },
+  "fpc_toolTextTip": {
+    "message": "Clique para adicionar texto"
+  },
+  "fpc_hintText": {
+    "message": "Clique onde o texto deve começar e digite. Ctrl+Z desfaz."
+  },
+  "fpc_toolCrop": {
+    "message": "Recortar"
+  },
+  "fpc_toolCropTip": {
+    "message": "Arraste para manter só essa parte da imagem"
+  },
+  "fpc_hintCrop": {
+    "message": "Arraste a área que quer manter. Ctrl+Z restaura a imagem inteira."
+  },
+  "fpc_textPrompt": {
+    "message": "Texto a adicionar na imagem:"
+  },
+  "fpc_toastCrop": {
+    "message": "Imagem recortada"
+  },
+  "fpc_canvasLabel": {
+    "message": "Prévia da captura"
+  },
+  "fpc_popDelay": {
+    "message": "Aguardar 3 s antes de capturar"
+  },
+  "fpc_popKit": {
+    "message": "Quer as 5 extensões em uma só? Kit SaudaLabs ↗"
   }
 }

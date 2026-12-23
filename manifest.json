@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Full Page Capture – PNG, JPG & PDF",
-  "version": "1.1.1",
+  "version": "1.2.2",
   "description": "__MSG_fpc_extDescription__",
   "default_locale": "en",
   "icons": {
@@ -13,10 +13,13 @@
   },
   "permissions": [
     "activeTab",
-    "contextMenus"
+    "contextMenus",
+    "storage"
   ],
   "background": {
     "scripts": [
+      "textos.js",
+      "idioma.js",
       "background.js"
     ]
   },
